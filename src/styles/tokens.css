@@ -1,0 +1,99 @@
+/* ==========================================================================
+   wet-napkin-theme-changer — Minimalist Showcase Design Tokens
+   Dry Cotton (Light) & Wet Ink (Dark)
+   ========================================================================== */
+
+:root {
+  --font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --container-max: 1160px;
+  --gutter: clamp(1.25rem, 3vw, 2.25rem);
+  --topbar-h: 64px;
+
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-pill: 999px;
+
+  --ease-tactile: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --z-grain: 30;
+  --z-topbar: 60;
+}
+
+/* Light Theme — Dry Cotton */
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #F7F4ED;
+  --bg-elevated: #EFEAE0;
+  --bg-surface: #FBF9F4;
+  --bg-subtle: #E6E0D2;
+  --bg-topbar: rgba(247, 244, 237, 0.88);
+  --bg-code: #ECE6D9;
+
+  --ink: #161513;
+  --ink-muted: #625D55;
+  --ink-faint: #847D72;
+
+  --accent: #B84A27;
+  --accent-hover: #9C3B1C;
+  --accent-soft: rgba(184, 74, 39, 0.10);
+  --accent-ink: #FBF9F4;
+
+  --border: rgba(22, 21, 19, 0.11);
+  --border-strong: rgba(22, 21, 19, 0.22);
+  --border-subtle: rgba(22, 21, 19, 0.06);
+
+  --shadow-card: 0 1px 2px rgba(22, 21, 19, 0.04), 0 8px 24px rgba(22, 21, 19, 0.04);
+  --shadow-pill: 0 4px 18px rgba(22, 21, 19, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+
+  --grain-opacity: 0.048;
+  --grain-blend: multiply;
+
+  --code-kw: #9C3B1C;
+  --code-fn: #161513;
+  --code-str: #3A6444;
+  --code-num: #8C4A1B;
+  --code-punct: #7A7368;
+}
+
+/* Dark Theme — Wet Ink */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #0D1013;
+  --bg-elevated: #151A20;
+  --bg-surface: #12171C;
+  --bg-subtle: #1C232B;
+  --bg-topbar: rgba(13, 16, 19, 0.86);
+  --bg-code: #0F1419;
+
+  --ink: #ECE8DF;
+  --ink-muted: #929BA5;
+  --ink-faint: #6D7782;
+
+  --accent: #E07A52;
+  --accent-hover: #EE8E69;
+  --accent-soft: rgba(224, 122, 82, 0.15);
+  --accent-ink: #0D1013;
+
+  --border: rgba(236, 232, 223, 0.11);
+  --border-strong: rgba(236, 232, 223, 0.23);
+  --border-subtle: rgba(236, 232, 223, 0.06);
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28), 0 12px 30px rgba(0, 0, 0, 0.30);
+  --shadow-pill: 0 8px 26px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+
+  --grain-opacity: 0.038;
+  --grain-blend: screen;
+
+  --code-kw: #E07A52;
+  --code-fn: #ECE8DF;
+  --code-str: #9CC5A1;
+  --code-num: #E5B57D;
+  --code-punct: #76818D;
+}

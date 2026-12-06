@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>wet-napkin-theme-changer — Capillary Ink-Wicking Theme Transition</title>
+    <meta
+      name="description"
+      content="Capillary wet-napkin dark-theme transition powered by Three.js WebGL GLSL shaders and the View Transitions API."
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23161513'/%3E%3Cpath d='M32 14 C32 14 46 30 46 40 C46 47.7 39.7 54 32 54 C24.3 54 18 47.7 18 40 C18 30 32 14 32 14 Z' fill='%23B84A27'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="paper-grain" aria-hidden="true"></div>
+
+    <!-- Minimal Top Bar -->
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="wordmark" href="#top">
+          <span class="wordmark-drop" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 3.2C12 3.2 18.2 10.6 18.2 14.9C18.2 18.38 15.42 21.1 12 21.1C8.58 21.1 5.8 18.38 5.8 14.9C5.8 10.6 12 3.2 12 3.2Z"
+                fill="currentColor"
+              />
+            </svg>
+          </span>
+          <span>wet-napkin-theme-changer</span>
+        </a>
+
+        <div class="origin-chip" aria-live="polite">
+          <span class="origin-dot" aria-hidden="true"></span>
+          <span id="origin-readout">Origin · X 0 · Y 0 px</span>
+        </div>
+
+        <div class="topbar-actions">
+          <button
+            id="theme-toggle"
+            class="icon-pill-btn"
+            type="button"
+            data-napkin-trigger
+            aria-pressed="false"
+            aria-label="Toggle theme from top-right button"
+          >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M12 3.2C12 3.2 18.2 10.6 18.2 14.9C18.2 18.38 15.42 21.1 12 21.1C8.58 21.1 5.8 18.38 5.8 14.9C5.8 10.6 12 3.2 12 3.2Z"
+                fill="currentColor"
+              />
+            </svg>
+            <span id="topbar-toggle-label">Soak to Dark</span>
+          </button>
+
+          <a
+            class="github-badge"
+            href="https://github.com/frrex/wet-napkin-theme-changer"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="View source on GitHub"
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path
+                fill-rule="evenodd"
+                clip-rule="evenodd"
+                d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"
+              />
+            </svg>
+            <span>GitHub ↗</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Component Showcase -->
+    <main id="top" class="showcase-main">
+      <div class="wrap showcase-stack">
+        <div class="hero-header">
+          <h1 class="hero-title">Wet-Napkin <em>Theme Changer</em></h1>
+          <p class="hero-subtitle">
+            Capillary ink-wicking dark mode driven by Three.js WebGL shaders &amp; View Transitions —
+            always spreading from the exact button you click.
+          </p>
+        </div>
+
+        <!-- Interactive Origin Playground -->
+        <section class="playground-stage" aria-label="Interactive origin playground">
+          <button
+            type="button"
+            class="corner-trigger corner-trigger--tl"
+            data-napkin-trigger
+            data-trigger-name="Top Left"
+          >
+            <span class="dot" aria-hidden="true"></span>
+            <span>Top Left</span>
+          </button>
+
+          <button
+            type="button"
+            class="corner-trigger corner-trigger--tr"
+            data-napkin-trigger
+            data-trigger-name="Top Right"
+          >
+            <span class="dot" aria-hidden="true"></span>
+            <span>Top Right</span>
+          </button>
+
+          <button
+            id="center-toggle"
+            type="button"
+            class="center-toggle"
+            data-napkin-trigger
+            data-trigger-name="Center"
+            aria-pressed="false"
+          >
+            <span class="drop-well" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M12 3.2C12 3.2 18.2 10.6 18.2 14.9C18.2 18.38 15.42 21.1 12 21.1C8.58 21.1 5.8 18.38 5.8 14.9C5.8 10.6 12 3.2 12 3.2Z"
+                  fill="currentColor"
+                />
+              </svg>
+            </span>
+            <span class="center-toggle-copy">
+              <span id="center-toggle-label" class="center-toggle-label">Soak to Dark</span>
+              <span id="center-toggle-meta" class="center-toggle-meta">Dry Cotton · 800 ms</span>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            class="corner-trigger corner-trigger--bl"
+            data-napkin-trigger
+            data-trigger-name="Bottom Left"
+          >
+            <span class="dot" aria-hidden="true"></span>
+            <span>Bottom Left</span>
+          </button>
+
+          <button
+            type="button"
+            class="corner-trigger corner-trigger--br"
+            data-napkin-trigger
+            data-trigger-name="Bottom Right"
+          >
+            <span class="dot" aria-hidden="true"></span>
+            <span>Bottom Right</span>
+          </button>
+
+          <span class="stage-hint">Click any corner or center button to test spatial origin</span>
+        </section>
+
+        <!-- Real-UI Specimen Row -->
+        <section class="specimen-grid" aria-label="UI surface and quick-start specimens">
+          <!-- Card 1: Paper & Ink Specimen -->
+          <article class="card">
+            <div class="card-head">
+              <span class="card-eyebrow">01 / SURFACE SPECIMEN</span>
+              <span id="surface-badge" class="card-badge">Dry Cotton</span>
+            </div>
+            <p class="specimen-quote">
+              Ink wicks along cotton cellulose, never in a geometric circle.
+            </p>
+            <p class="specimen-body">
+              Watch live typography, hairline borders, and archival paper surfaces transform cleanly
+              behind the translucent damp leading edge.
+            </p>
+            <div class="swatch-row">
+              <span class="swatch-pill">
+                <span class="swatch-chip swatch-chip--bg"></span>
+                <span id="swatch-bg-hex">#F7F4ED</span>
+              </span>
+              <span class="swatch-pill">
+                <span class="swatch-chip swatch-chip--ink"></span>
+                <span id="swatch-ink-hex">#161513</span>
+              </span>
+              <span class="swatch-pill">
+                <span class="swatch-chip swatch-chip--accent"></span>
+                <span id="swatch-accent-hex">#B84A27</span>
+              </span>
+            </div>
+          </article>
+
+          <!-- Card 2: Capillary Physics Specimen -->
+          <article class="card">
+            <div class="card-head">
+              <span class="card-eyebrow">02 / CAPILLARY PHYSICS</span>
+              <span id="physics-state" class="card-badge">Idle</span>
+            </div>
+            <div class="diagram-frame" aria-hidden="true">
+              <svg viewBox="0 0 360 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <line x1="0" y1="60" x2="360" y2="60" stroke="var(--border)" stroke-width="1" />
+                <line x1="180" y1="0" x2="180" y2="120" stroke="var(--border)" stroke-width="1" />
+                <path
+                  d="M126 60 C128 32 152 16 182 18 C208 20 228 32 234 54 C242 78 224 102 194 105 C160 108 130 92 126 60Z"
+                  stroke="var(--border-strong)"
+                  stroke-width="1"
+                  stroke-dasharray="3 4"
+                />
+                <path
+                  d="M142 60 C145 40 162 28 182 30 C200 32 216 42 219 58 C222 76 208 92 188 94 C164 96 144 82 142 60Z"
+                  stroke="var(--accent)"
+                  stroke-width="1.5"
+                />
+                <circle cx="180" cy="60" r="3.5" fill="var(--accent)" />
+              </svg>
+            </div>
+            <ul class="spec-list">
+              <li class="spec-row">
+                <span class="spec-key">Engine</span>
+                <span class="spec-val">View Transitions + Three.js</span>
+              </li>
+              <li class="spec-row">
+                <span class="spec-key">Contour</span>
+                <span class="spec-val">192-pt fBM + Tendrils</span>
+              </li>
+              <li class="spec-row">
+                <span class="spec-key">Direction</span>
+                <span id="physics-direction" class="spec-val">Soak (Light → Dark)</span>
+              </li>
+            </ul>
+          </article>
+
+          <!-- Card 3: 6-Line Quick-Start Code Card -->
+          <article class="card card--code">
+            <div class="card-head">
+              <span class="card-eyebrow">03 / QUICK START (6 LINES)</span>
+              <button id="copy-code-btn" class="copy-btn" type="button">Copy</button>
+            </div>
+            <pre class="code-block"><code><span class="tok-kw">import</span> <span class="tok-p">{</span> <span class="tok-fn">createNapkinThemeChanger</span> <span class="tok-p">}</span> <span class="tok-kw">from</span> <span class="tok-str">'./src/lib'</span><span class="tok-p">;</span>
+
+<span class="tok-kw">const</span> changer <span class="tok-p">=</span> <span class="tok-fn">createNapkinThemeChanger</span><span class="tok-p">({</span>
+  initialTheme<span class="tok-p">:</span> <span class="tok-str">'light'</span><span class="tok-p">,</span>
+  params<span class="tok-p">:</span> <span class="tok-p">{</span> duration<span class="tok-p">:</span> <span class="tok-num">800</span> <span class="tok-p">},</span>
+<span class="tok-p">});</span>
+
+btn<span class="tok-p">.</span><span class="tok-fn">addEventListener</span><span class="tok-p">(</span><span class="tok-str">'click'</span><span class="tok-p">,</span> <span class="tok-p">()</span> <span class="tok-p">=&gt;</span> <span class="tok-p">{</span>
+  changer<span class="tok-p">.</span><span class="tok-fn">toggle</span><span class="tok-p">(</span>btn<span class="tok-p">);</span>
+<span class="tok-p">});</span></code></pre>
+          </article>
+        </section>
+
+        <!-- Minimal Parameter Strip -->
+        <section class="param-strip" aria-label="Capillary transition parameters">
+          <label class="param-field" for="param-duration">
+            <span class="param-head">
+              <span class="param-label">Duration</span>
+              <span id="val-duration" class="param-value">800 ms</span>
+            </span>
+            <input
+              id="param-duration"
+              class="param-range"
+              type="range"
+              data-param="duration"
+              min="350"
+              max="2000"
+              step="50"
+              value="800"
+            />
+          </label>
+
+          <label class="param-field" for="param-fiberScale">
+            <span class="param-head">
+              <span class="param-label">Fiber Scale</span>
+              <span id="val-fiberScale" class="param-value">1.25</span>
+            </span>
+            <input
+              id="param-fiberScale"
+              class="param-range"
+              type="range"
+              data-param="fiberScale"
+              min="0.5"
+              max="2.5"
+              step="0.05"
+              value="1.25"
+            />
+          </label>
+
+          <label class="param-field" for="param-branching">
+            <span class="param-head">
+              <span class="param-label">Branching</span>
+              <span id="val-branching" class="param-value">0.90</span>
+            </span>
+            <input
+              id="param-branching"
+              class="param-range"
+              type="range"
+              data-param="branching"
+              min="0.2"
+              max="1.5"
+              step="0.05"
+              value="0.9"
+            />
+          </label>
+
+          <label class="param-field" for="param-wetEdgeWidth">
+            <span class="param-head">
+              <span class="param-label">Wet Edge</span>
+              <span id="val-wetEdgeWidth" class="param-value">0.085</span>
+            </span>
+            <input
+              id="param-wetEdgeWidth"
+              class="param-range"
+              type="range"
+              data-param="wetEdgeWidth"
+              min="0.02"
+              max="0.16"
+              step="0.005"
+              value="0.085"
+            />
+          </label>
+
+          <button id="param-reset" class="reset-btn" type="button">Reset</button>
+        </section>
+      </div>
+    </main>
+
+    <footer class="micro-footer">
+      <div class="wrap footer-inner">
+        <span>wet-napkin-theme-changer · MIT License</span>
+        <span>Three.js GLSL + View Transitions API · 60 fps</span>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

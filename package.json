@@ -1,0 +1,28 @@
+{
+  "name": "wet-napkin-theme-changer",
+  "version": "1.0.0",
+  "description": "Capillary ink-wicking dark-theme transition driven by Three.js WebGL shaders and the View Transitions API.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://frrex.github.io/wet-napkin-theme-changer/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/frrex/wet-napkin-theme-changer.git"
+  },
+  "bugs": {
+    "url": "https://github.com/frrex/wet-napkin-theme-changer/issues"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "^0.174.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.174.0",
+    "typescript": "^5.7.3",
+    "vite": "^6.2.0"
+  }
+}
