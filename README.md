@@ -70,7 +70,7 @@ await transition.triggerFromElement(buttonEl, 'dark', () => {
 ## Local Development
 
 ```bash
-git clone https://github.com/frrex/wet-napkin-theme-changer.git
+git clone https://github.com/mehmttth/wet-napkin-theme-changer.git
 cd wet-napkin-theme-changer
 npm install
 npm run dev

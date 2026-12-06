@@ -4,13 +4,13 @@
   "description": "Capillary ink-wicking dark-theme transition driven by Three.js WebGL shaders and the View Transitions API.",
   "type": "module",
   "license": "MIT",
-  "homepage": "https://frrex.github.io/wet-napkin-theme-changer/",
+  "homepage": "https://mehmttth.github.io/wet-napkin-theme-changer/",
   "repository": {
     "type": "git",
-    "url": "https://github.com/frrex/wet-napkin-theme-changer.git"
+    "url": "https://github.com/mehmttth/wet-napkin-theme-changer.git"
   },
   "bugs": {
-    "url": "https://github.com/frrex/wet-napkin-theme-changer/issues"
+    "url": "https://github.com/mehmttth/wet-napkin-theme-changer/issues"
   },
   "scripts": {
     "dev": "vite",
