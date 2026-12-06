@@ -1,5 +1,10 @@
 # wet-napkin-theme-changer
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-B84A27?style=for-the-badge)](https://mehmttth.github.io/wet-napkin-theme-changer/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-161513?style=for-the-badge)](LICENSE)
+
+> **Live Demo:** [https://mehmttth.github.io/wet-napkin-theme-changer/](https://mehmttth.github.io/wet-napkin-theme-changer/)
+
 A tactile, capillary ink-wicking dark-theme transition for the web — powered by **Three.js WebGL GLSL shaders** synchronized with the **View Transitions API**.
 
 Instead of a smooth circular wipe, clicking any theme toggle button launches an organic, fibrous wet frontier directly from that button's exact viewport coordinates: branching along anisotropic cellulose fibers with a translucent damp absorption halo when soaking to dark mode, and evaporating outward with a warm parchment edge when drying back to light mode.
