@@ -57,6 +57,30 @@ input {
   background-size: 220px 220px;
 }
 
+/* Wet Ink surface: the dark theme reads as ink-soaked tissue rather than a flat
+   screen colour — uneven pigment saturation, wet fibres showing through, and a
+   faint glossy sheen where the damp surface catches the light. */
+:root[data-theme='dark'] body {
+  background-image:
+    /* glossy wet sheen catching top-left light */
+    radial-gradient(130% 90% at 6% -10%, rgba(170, 190, 210, 0.06), transparent 55%),
+    /* uneven ink pooling: bluer, more saturated patches */
+    radial-gradient(42% 36% at 78% 24%, rgba(28, 46, 68, 0.32), transparent 72%),
+    radial-gradient(48% 40% at 18% 72%, rgba(24, 38, 56, 0.28), transparent 70%),
+    radial-gradient(30% 26% at 52% 48%, rgba(36, 52, 72, 0.12), transparent 70%),
+    /* deeper saturation where ink settled */
+    radial-gradient(38% 32% at 88% 88%, rgba(0, 0, 0, 0.32), transparent 72%),
+    radial-gradient(30% 28% at 4% 34%, rgba(0, 0, 0, 0.22), transparent 70%),
+    /* wet cellulose warp & weft fibres */
+    var(--wet-fibers);
+  background-attachment: fixed;
+  background-size: auto, auto, auto, auto, auto, auto, 360px 360px;
+}
+
+:root[data-theme='dark'] {
+  --wet-fibers: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.011 0.42' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.80 0 0 0 0 0.86 0 0 0 0 0.93 0 0 0 1.6 -0.86'/%3E%3C/filter%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.42 0.011' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.80 0 0 0 0 0.86 0 0 0 0 0.93 0 0 0 1.6 -0.86'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)' opacity='0.035'/%3E%3Crect width='100%25' height='100%25' filter='url(%23f)' opacity='0.03'/%3E%3C/svg%3E");
+}
+
 .wrap {
   width: 100%;
   max-width: var(--container-max);

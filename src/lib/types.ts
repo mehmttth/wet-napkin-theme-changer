@@ -7,7 +7,7 @@ export interface NapkinTransitionParams {
   duration: number;
   /** Spatial frequency of cellulose paper fibers and fBM tendrils (0.5–2.5, default 1.25). */
   fiberScale: number;
-  /** Intensity of dendritic capillary branching lobes and tendrils (0.2–1.5, default 0.9). */
+  /** Intensity of dendritic capillary branching lobes and tendrils (0.2–1.5, default 0.6). */
   branching: number;
   /** Width of the damp translucent leading moisture rim (0.02–0.16, default 0.085). */
   wetEdgeWidth: number;
@@ -19,7 +19,7 @@ export interface NapkinTransitionParams {
 export const DEFAULT_NAPKIN_PARAMS: Readonly<NapkinTransitionParams> = {
   duration: 800,
   fiberScale: 1.25,
-  branching: 0.9,
+  branching: 0.6,
   wetEdgeWidth: 0.085,
   grainStrength: 0.5,
 };

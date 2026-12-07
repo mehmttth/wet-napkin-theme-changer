@@ -325,6 +325,20 @@ float capillaryRadius(float theta, float baseRadius) {
   return max(0.0, baseRadius * (1.0 + relativeMod) + additiveTendrils);
 }
 
+// Fiber-aligned "feathering": ink bleeds along individual cellulose fibers,
+// producing sparse hair-like spikes instead of smooth smoke plumes.
+float fiberFeather(vec2 p) {
+  vec2 rp = rot2(uPaperAngle) * p;
+  float a = valueNoise(vec2(rp.x * 230.0, rp.y * 26.0));
+  float b = valueNoise(vec2(rp.x * 26.0, rp.y * 230.0));
+  vec2 dp = rot2(0.9) * rp;
+  float c = valueNoise(vec2(dp.x * 190.0, dp.y * 30.0));
+  float f = max(max(a, b), c * 0.9);
+  // soft pulp clumps modulate where fibers actually wick
+  float clump = valueNoise(rp * 38.0);
+  return pow(f, 5.0) * (0.35 + 0.65 * clump);
+}
+
 void main() {
   float aspect = uResolution.x / max(1.0, uResolution.y);
 
@@ -333,6 +347,7 @@ void main() {
   vec2 delta = vec2((topUv.x - uOrigin.x) * aspect, topUv.y - uOrigin.y);
   float dist = length(delta);
   float theta = dist > 0.00001 ? atan(delta.y, delta.x) : 0.0;
+  vec2 outward = dist > 0.00001 ? delta / dist : vec2(0.0, -1.0);
 
   // Aspect-corrected paper world coordinates
   vec2 paperCoord = vec2(topUv.x * aspect, topUv.y) * uFiberScale;
@@ -340,135 +355,163 @@ void main() {
   // Shared geometric contour radius matching ::view-transition-new(root) clip-path
   float rPoly = capillaryRadius(theta, uBaseRadius);
 
-  // Domain-warped 2D capillary fBM for pixel-level organic branching tendrils
+  // Domain-warped capillary fBM: uneven paper porosity / absorbency map
   vec2 warpQ = vec2(
     fbm4(paperCoord * 3.1 + vec2(uSeed * 0.03, 1.4)),
     fbm4(paperCoord * 3.1 + vec2(5.2, 1.3 + uSeed * 0.02))
   );
-  float capillaryFbm = fbm4(paperCoord * 4.8 + warpQ * (1.8 + 0.9 * uBranching));
+  float porosity = fbm4(paperCoord * 4.8 + warpQ * (1.8 + 0.9 * uBranching));
 
-  // Ridged dendritic micro-veins shooting ahead along cellulose pores
-  float ridgeBase = fbm3(paperCoord * 8.2 + warpQ * 2.4);
-  float dendriticVeins = pow(max(0.0001, 1.0 - abs(2.0 * ridgeBase - 1.0)), 2.8);
-
-  // Anisotropic woven paper fiber grain
+  // Woven cellulose fibers + per-fiber feathering + pulp micro-grain
   float fibers = paperFiberField(paperCoord);
+  float feather = fiberFeather(paperCoord);
   float microGrain = hash21(floor(gl_FragCoord.xy * 0.75));
-
-  // Strictly non-negative outward micro-fiber extrusion so the DOM polygon seam
-  // stays safely tucked inside the opaque fibrous frontier while pixel-sharp
-  // tendrils project organically onto the dry paper ahead.
-  float growFactor = smoothstep(0.0, 0.12, uBaseRadius);
   float edgeWidth = max(0.018, uWetEdgeWidth);
-  float outwardExtrusion =
-    (0.14 + pow(max(0.0001, capillaryFbm), 1.45) * 0.62 + dendriticVeins * 0.55 + fibers * 0.28) *
-    edgeWidth * (0.65 + 0.75 * uBranching) * growFactor;
+  float growFactor = smoothstep(0.0, 0.10, uBaseRadius);
 
-  // Signed distance relative to the extruded pixel-level fibrous edge:
-  // sd < 0 : inside the soaked / newly revealed zone
-  // sd = 0 : microscopic capillary soaking line
-  // sd > 0 : ahead of the main soak line (wet absorption halo & capillary veins)
-  float sd = dist - (rPoly + outwardExtrusion);
+  // -------------------------------------------------------------------------
+  // Two physical fronts, like real liquid in tissue paper:
+  //  * the PIGMENT front (where the new theme becomes visible), which hugs the
+  //    DOM clip seam and bleeds outward along fibers (feathering)
+  //  * the WATER front, which always runs ahead of the pigment (paper
+  //    chromatography) leaving a translucent damp, darkened zone
+  // -------------------------------------------------------------------------
+  float pigmentExtrude =
+    edgeWidth * growFactor * (0.6 + 0.5 * uBranching) *
+    (0.10 + 0.34 * porosity + 0.42 * feather * (0.4 + 0.6 * porosity));
+  float sdSeam = dist - rPoly;                      // < 0 : inside DOM reveal
+  float sdPig = dist - (rPoly + pigmentExtrude);    // < 0 : pigment present
 
-  // Signed distance directly to the DOM clip-path seam (for seamless seam bridging)
-  float sdSeam = dist - rPoly;
+  float waterReach = edgeWidth * growFactor * (0.75 + 0.85 * porosity + 0.35 * fibers) *
+                     (0.8 + 0.3 * uBranching);
+  float sdWater = dist - (rPoly + pigmentExtrude + waterReach); // < 0 : paper is wet
 
   // Smooth global envelope at very start and very end of animation
   float startFade = smoothstep(0.0, 0.035, uProgress);
   float endFade = 1.0 - smoothstep(0.92, 1.0, uProgress);
   float globalEnvelope = startFade * endFade;
+  float isDark = step(0.5, uToDark);
 
   // -------------------------------------------------------------------------
-  // Archival paper & wet ink palettes:
-  // Light ("Dry Cotton"): #F7F4ED | Dark ("Wet Ink"): #0D1013
+  // Palettes — Light ("Dry Cotton"): #F7F4ED | Dark ("Wet Ink"): #0D1013
   // -------------------------------------------------------------------------
-  // Soaking (Light -> Dark)
-  vec3 soakCoreColor   = vec3(0.051, 0.063, 0.075); // #0D1013 deep wet slate-ink
-  vec3 soakMidColor    = vec3(0.115, 0.125, 0.138); // saturated wet slate
-  vec3 soakDampHalo    = vec3(0.245, 0.205, 0.165); // damp sepia-umber wet cotton
-  vec3 soakVeinColor   = vec3(0.350, 0.295, 0.235); // moist capillary fiber stain
-  vec3 soakSheenColor  = vec3(0.878, 0.478, 0.322); // #E07A52 subtle warm copper meniscus glint
+  // Soaking (Light -> Dark): blue-black ink, grey damp tissue
+  vec3 soakCore    = vec3(0.051, 0.063, 0.075); // #0D1013 saturated ink
+  vec3 soakDilute  = vec3(0.150, 0.185, 0.225); // thinned ink in the feathered fringe
+  vec3 soakDamp    = vec3(0.600, 0.590, 0.565); // wet tissue (darkens dry paper)
+  vec3 soakTide    = vec3(0.420, 0.410, 0.395); // water-line where the film thins
+  vec3 soakPuddle  = vec3(0.115, 0.140, 0.165); // uneven, still-glossy fresh ink
+  // Drying (Dark -> Light): evaporating film with a coffee-ring tide mark
+  vec3 dryCore     = vec3(0.969, 0.957, 0.929); // #F7F4ED dry cotton
+  vec3 dryDilute   = vec3(0.835, 0.800, 0.735); // half-dry fibers in the fringe
+  vec3 dryDamp     = vec3(0.230, 0.220, 0.205); // thinning film lightens the ink
+  vec3 dryTide     = vec3(0.640, 0.520, 0.380); // warm residue ring (coffee-ring effect)
+  vec3 dryPuddle   = vec3(0.930, 0.910, 0.865); // last damp patches on fresh paper
 
-  // Drying (Dark -> Light)
-  vec3 dryCoreColor    = vec3(0.969, 0.957, 0.929); // #F7F4ED dry archival cotton paper
-  vec3 dryMidColor     = vec3(0.920, 0.890, 0.830); // warm drying cream linen
-  vec3 dryHaloColor    = vec3(0.815, 0.720, 0.585); // warm sunlit parchment evaporation rim
-  vec3 dryVeinColor    = vec3(0.765, 0.575, 0.415); // warm terracotta-parchment capillary edge
-  vec3 drySheenColor   = vec3(0.985, 0.968, 0.930); // crisp sunlit cellulose highlight
+  vec3 coreColor   = mix(dryCore,   soakCore,   uToDark);
+  vec3 diluteColor = mix(dryDilute, soakDilute, uToDark);
+  vec3 dampColor   = mix(dryDamp,   soakDamp,   uToDark);
+  vec3 tideColor   = mix(dryTide,   soakTide,   uToDark);
+  vec3 puddleColor = mix(dryPuddle, soakPuddle, uToDark);
 
-  vec3 coreColor  = mix(dryCoreColor,  soakCoreColor,  uToDark);
-  vec3 midColor   = mix(dryMidColor,   soakMidColor,   uToDark);
-  vec3 haloColor  = mix(dryHaloColor,  soakDampHalo,   uToDark);
-  vec3 veinColor  = mix(dryVeinColor,  soakVeinColor,  uToDark);
-  vec3 sheenColor = mix(drySheenColor, soakSheenColor, uToDark);
+  // 1. Pigment body: opaque over the DOM seam, thinning out along the fibers.
+  //    Concentration falls off softly so the fringe reads as diluted ink.
+  float fringeW = mix(0.004, 0.007, uToDark) + mix(0.008, 0.015, uToDark) * (1.0 - feather) + 0.006 * fibers;
+  float concentration = 1.0 - smoothstep(-0.0015, fringeW, sdPig);
+  float innerRelease = smoothstep(-0.012 - edgeWidth * 0.12 - 0.012 * porosity, -0.0015, sdSeam);
+  float pigment = concentration * innerRelease;
+  // diluted colour in the outer fringe, saturated near the seam
+  float dilution = smoothstep(-fringeW * 0.8, fringeW * 0.7, sdPig);
+  vec3 pigmentColor = mix(coreColor, diluteColor, dilution * 0.85);
 
-  // Subtle fiber + paper pulp modulation across the wet band
-  float fiberMod = (fibers - 0.5) * (0.34 + 0.45 * uGrainStrength) +
-                   (microGrain - 0.5) * 0.10 * uGrainStrength;
+  // 2. Damp zone ahead of the pigment: wet tissue turns darker & slightly
+  //    translucent, showing the fiber network through it.
+  float wet = (1.0 - smoothstep(-0.004, 0.006 + 0.006 * fibers, sdWater)) *
+              smoothstep(-0.01, 0.002, sdPig);
+  float wetMottle = 0.55 + 0.30 * porosity + 0.35 * (fibers - 0.5) + 0.12 * (microGrain - 0.5) * uGrainStrength;
+  float dampAlpha = wet * clamp(wetMottle, 0.0, 1.0) * mix(0.30, 0.26, uToDark);
 
-  // 1. Seam-bridging dense fibrous frontier (dissolves the polygon clip seam
-  //    at sdSeam ~ 0 into organic pixel-level cellulose fiber wicking)
-  float outerSharp = 1.0 - smoothstep(-0.004, 0.011 + 0.008 * fibers, sd);
-  float innerRelease = smoothstep(-edgeWidth * 0.48 - 0.018 * fibers, -0.004, sdSeam);
-  float frontierBridge = outerSharp * innerRelease;
+  // 3. Tide line right at the water front (thin, slightly darker water-line)
+  float tideT = sdWater / (0.0025 + 0.0035 * fibers);
+  float tideLine = exp(-tideT * tideT) * (0.5 + 0.5 * porosity) * growFactor;
 
-  // 2. Translucent damp absorption halo creeping ahead of the main frontier
-  float haloWidth = edgeWidth * (1.28 + 0.52 * capillaryFbm + 0.32 * fibers);
-  float haloField = 1.0 - smoothstep(-0.006, haloWidth, sd);
-  float aheadMask = smoothstep(-0.012, 0.008, sd);
-  float dampHalo = haloField * aheadMask * (0.46 + 0.54 * fibers);
+  // 4. Fresh, still-wet surface just behind the seam: uneven pooling that
+  //    settles quickly (on dry direction: coffee-ring residue + damp patches)
+  float behind = smoothstep(0.004, -0.006, sdSeam);
+  float trailW = edgeWidth * (1.6 + 0.8 * porosity);
+  float trail = behind * (1.0 - smoothstep(0.0, trailW, -sdSeam));
+  float pool = smoothstep(0.42, 0.78, porosity + 0.35 * (fibers - 0.5));
+  float puddleAlpha = trail * pool * mix(0.28, 0.16, uToDark);
+  // coffee-ring: residue concentrates just inside the drying boundary
+  float ringT = (sdPig + 0.0035 + 0.003 * fibers) / (0.0022 + 0.0026 * porosity);
+  float residueRing = exp(-ringT * ringT) * (1.0 - isDark) * (0.55 + 0.45 * fibers);
 
-  // 3. Fine dendritic capillary veins wicking further ahead along paper pores
-  float veinReach = edgeWidth * (1.75 + 0.85 * uBranching);
-  float veinEnvelope = (1.0 - smoothstep(0.0, veinReach, sd)) * smoothstep(-0.005, 0.012, sd);
-  float veinMask = smoothstep(0.36, 0.78, dendriticVeins * 0.72 + fibers * 0.42);
-  float capillaryAhead = veinEnvelope * veinMask * (0.55 + 0.45 * capillaryFbm);
+  // 5. Liquid meniscus glint: a thin specular highlight on the side of the
+  //    wet front facing the (top-left) light, broken up by fibers.
+  vec2 lightDir = normalize(vec2(-0.55, -0.83));
+  float facing = clamp(dot(outward, lightDir) * 0.75 + 0.25, 0.0, 1.0);
+  float menT = (sdWater + 0.002) / (0.0018 + 0.002 * fibers);
+  float glintWater = exp(-menT * menT);
+  float pigT = (sdPig + 0.0015) / 0.0026;
+  float glintPig = exp(-pigT * pigT) * 0.6;
+  float glint = (glintWater + glintPig) * facing * smoothstep(0.35, 0.8, fibers + 0.3 * porosity) * growFactor;
+  vec3 glintColor = mix(vec3(1.0, 0.985, 0.95), vec3(0.93, 0.95, 0.98), uToDark);
 
-  // 4. Trailing lingering wet paper sheen behind the front (rapidly settles to 0)
-  float trailWidth = edgeWidth * 1.45;
-  float trailMask = (1.0 - smoothstep(0.0, trailWidth, -sdSeam)) * smoothstep(0.006, -0.010, sdSeam);
-  float trailingSheen = trailMask * (0.14 + 0.24 * fibers * uGrainStrength);
+  // Compose (premultiplied-style layering, back to front)
+  vec3 col = dampColor;
+  float alpha = dampAlpha;
 
-  // 5. Delicate glistening liquid meniscus right along sd ~ 0
-  float meniscusT = (sd - 0.004) / (edgeWidth * 0.14 + 0.005);
-  float meniscus = exp(-(meniscusT * meniscusT)) *
-                   (0.28 + 0.72 * dendriticVeins) * (0.55 + 0.45 * fibers);
+  // tide line strengthens the damp layer at the water front (soaking only:
+  // when drying there is no liquid running ahead of the boundary)
+  float tideA = tideLine * 0.20 * uToDark;
+  col = mix(col, tideColor, clamp(tideA / max(alpha + tideA, 0.0001), 0.0, 1.0));
+  alpha = alpha + tideA * (1.0 - alpha);
 
-  // Compose color across the capillary bands
-  vec3 col = coreColor;
-  col = mix(col, midColor, clamp(aheadMask * 0.55 + (1.0 - fibers) * 0.28, 0.0, 1.0));
-  col = mix(col, haloColor, clamp(dampHalo * 0.92, 0.0, 1.0));
-  col = mix(col, veinColor, clamp(capillaryAhead * 0.85, 0.0, 1.0));
+  // fresh pooling behind the seam
+  col = mix(col, puddleColor, clamp(puddleAlpha / max(alpha + puddleAlpha, 0.0001), 0.0, 1.0));
+  alpha = alpha + puddleAlpha * (1.0 - alpha);
 
-  // Add subtle paper-fiber micro-contrast & glistening meniscus highlight
-  col += vec3(fiberMod * (uToDark > 0.5 ? 0.11 : 0.09));
-  col = mix(col, sheenColor, clamp(meniscus * (uToDark > 0.5 ? 0.22 : 0.34), 0.0, 0.42));
+  // pigment body over everything ahead of it
+  float pigA = pigment * 0.985;
+  col = mix(col, pigmentColor, pigA);
+  alpha = alpha + pigA * (1.0 - alpha);
 
-  // Compose alpha for View-Transition top-layer overlay mode
-  float overlayAlpha = 0.0;
-  overlayAlpha = max(overlayAlpha, frontierBridge * 0.97);
-  overlayAlpha = max(overlayAlpha, dampHalo * (uToDark > 0.5 ? 0.82 : 0.78));
-  overlayAlpha = max(overlayAlpha, capillaryAhead * (uToDark > 0.5 ? 0.68 : 0.62));
-  overlayAlpha = max(overlayAlpha, trailingSheen);
-  overlayAlpha = max(overlayAlpha, meniscus * 0.48);
+  // coffee-ring residue (drying only)
+  float ringA = residueRing * 0.42;
+  col = mix(col, tideColor, ringA);
+  alpha = alpha + ringA * (1.0 - alpha);
+
+  // fiber micro-contrast inside the wet bands (wet fibers turn translucent)
+  float fiberMod = (fibers - 0.5) * (0.20 + 0.35 * uGrainStrength) +
+                   (microGrain - 0.5) * 0.08 * uGrainStrength;
+  col += vec3(fiberMod * mix(0.07, 0.05, uToDark)) * clamp(alpha * 1.4, 0.0, 1.0);
+
+  // specular glint on top
+  float glintA = clamp(glint * mix(0.10, 0.34, uToDark), 0.0, 0.45);
+  col = mix(col, glintColor, glintA);
+  alpha = alpha + glintA * (1.0 - alpha);
+
+  float overlayAlpha = alpha;
 
   // In fallback mode (no View Transitions API), fill the entire soaked interior
   // with the new theme paper color + subtle fiber texture so the sweep works everywhere.
-  float fallbackInterior = 1.0 - smoothstep(-0.004, 0.012, sd);
+  float fallbackInterior = 1.0 - smoothstep(-0.004, 0.010, sdPig);
   float finalAlpha = mix(overlayAlpha, max(overlayAlpha, fallbackInterior), uRenderMode);
-  vec3 fallbackColor = mix(coreColor + vec3(fiberMod * 0.045), col, clamp(overlayAlpha * 1.15, 0.0, 1.0));
+  vec3 interiorColor = coreColor + vec3(fiberMod * 0.04);
+  vec3 fallbackColor = mix(interiorColor, col, clamp(overlayAlpha * (1.0 - fallbackInterior * (1.0 - pigment)), 0.0, 1.0));
   vec3 finalColor = mix(col, fallbackColor, uRenderMode);
 
   // In fallback mode keep opacity solid until late fade-out after theme swap
   float env = mix(globalEnvelope, startFade * (1.0 - smoothstep(0.84, 1.0, uProgress)), uRenderMode);
   finalAlpha = clamp(finalAlpha * env, 0.0, 1.0);
 
-  // Tiny droplet contact bloom right at origin during first 18% of transition
-  float bloomT = dist / (0.045 + 0.08 * uEased);
+  // Initial droplet contact: a small saturated spot that spreads into the paper
+  float bloomT = dist / (0.03 + 0.06 * uEased);
   float dropletBloom =
     exp(-(bloomT * bloomT)) *
-    (1.0 - smoothstep(0.06, 0.24, uProgress)) *
-    startFade * 0.65;
+    (1.0 - smoothstep(0.05, 0.2, uProgress)) *
+    startFade * 0.8;
+  finalColor = mix(finalColor, coreColor, dropletBloom * (1.0 - finalAlpha));
   finalAlpha = clamp(max(finalAlpha, dropletBloom), 0.0, 1.0);
 
   if (finalAlpha < 0.002) {

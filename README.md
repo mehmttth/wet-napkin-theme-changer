@@ -7,7 +7,7 @@
 
 A tactile, capillary ink-wicking dark-theme transition for the web — powered by **Three.js WebGL GLSL shaders** synchronized with the **View Transitions API**.
 
-Instead of a smooth circular wipe, clicking any theme toggle button launches an organic, fibrous wet frontier directly from that button's exact viewport coordinates: branching along anisotropic cellulose fibers with a translucent damp absorption halo when soaking to dark mode, and evaporating outward with a warm parchment edge when drying back to light mode.
+Instead of a smooth circular wipe, clicking any theme toggle button launches an organic, fibrous wet frontier directly from that button's exact viewport coordinates: ink feathers along individual cellulose fibers while a translucent water front runs ahead of the pigment (just like real ink in tissue paper) when soaking to dark mode, and the wet film retreats leaving a faint coffee-ring tide mark when drying back to light mode. The dark theme itself is styled as ink-soaked tissue: uneven pigment saturation, wet fibers showing through and a faint glossy sheen.
 
 ## Preview
 
@@ -20,7 +20,7 @@ Instead of a smooth circular wipe, clicking any theme toggle button launches an 
 - **Origin-Aware Spread**: Reads any clicked trigger element's `getBoundingClientRect()` center (or explicit `{ x, y }` coordinates) so the transition always radiates from the exact button pressed.
 - **True Capillary Branching**: Shared JavaScript & GLSL angular contour combining cross-grain weave anisotropy, seeded asymmetric porosity lobes, and ridged dendritic tendrils.
 - **Live Top-Layer WebGL Damp Halo**: Promotes a transparent Three.js WebGL shader canvas into its own `view-transition-name` top-layer group (`z-index: 10000`) so real-time domain-warped fBM veins and a damp leading edge render seamlessly above both old and new DOM snapshots at 60 FPS.
-- **Dual Physical Directions**: Rich sepia/charcoal soaking front (`light -> dark`) and sunlit parchment drying front (`dark -> light`).
+- **Two-Front Wet Paper Physics**: Separate water and pigment fronts (paper chromatography), fiber-aligned ink feathering, a thin tide line and a directional meniscus glint when soaking (`light -> dark`); a thinning wet film and coffee-ring residue when drying (`dark -> light`).
 - **Zero-Boilerplate API + Full Control**: Drop in with `createNapkinThemeChanger()` in 6 lines, or drive custom integrations with `NapkinThemeTransition`.
 - **Graceful Fallbacks**: Automatically falls back to a full-screen Three.js WebGL capillary wipe when `document.startViewTransition` is unavailable, and respects `prefers-reduced-motion: reduce`.
 
@@ -53,7 +53,7 @@ import { NapkinThemeTransition } from './src/lib';
 const transition = new NapkinThemeTransition({
   duration: 800,
   fiberScale: 1.25,
-  branching: 0.9,
+  branching: 0.6,
   wetEdgeWidth: 0.085,
 });
 
@@ -68,7 +68,7 @@ await transition.triggerFromElement(buttonEl, 'dark', () => {
 | --- | --- | --- | --- | --- |
 | `duration` | `number` | `800` | `250 – 4000` (ms) | Total capillary soak / dry animation duration. |
 | `fiberScale` | `number` | `1.25` | `0.5 – 2.5` | Spatial frequency of cellulose weave & fBM fibers. |
-| `branching` | `number` | `0.9` | `0.2 – 1.5` | Amplitude of dendritic capillary tendrils along the frontier. |
+| `branching` | `number` | `0.6` | `0.2 – 1.5` | Amplitude of dendritic capillary tendrils along the frontier. |
 | `wetEdgeWidth` | `number` | `0.085` | `0.02 – 0.16` | Normalized thickness of the translucent damp absorption rim. |
 | `grainStrength` | `number` | `0.5` | `0.0 – 1.0` | Micro-grain paper texture intensity inside the wet band. |
 
